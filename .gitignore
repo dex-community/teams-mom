@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+*.py[cod]
+mom/
+build/
+dist/
+*.log
+.DS_Store
+trascrizione/
+**/_Teams meeting.docx
+.env
+*.key
+*.pem
+.workbuddy-ai/
+*.spec

@@ -1,0 +1,15 @@
+[project]
+name = "teams-mom"
+version = "0.1.0"
+description = "Generate structured Meeting Minutes from a recent Teams call without Microsoft Graph"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = [
+    "playwright>=1.40",
+    "python-docx>=1.0",
+]
+
+# msteams-transcripts is a CLI launched with `uvx`, so it is intentionally not
+# a dependency here: it runs in its own isolated uv environment.
+[tool.uv]
+package = false
