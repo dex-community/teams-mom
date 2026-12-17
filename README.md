@@ -95,7 +95,9 @@ uv run python teams_mom.py run --backend openai --base-url "https://api.openai.c
 
 ### Formato trascrizione di riferimento
 
-Un export reale di un account personale (file `_Teams meeting.docx`, **non incluso nel repository**) contiene: titolo con data/ora UTC, data locale, marker `trascrizione avviata/arrestata` e righe `RELATORE   0:06` seguite dal testo. `transcript_formats.py` riconosce questo formato e lo converte nel formato canonicale `[HH:MM:SS] Relatore:` usato dai prompt; gestisce date italiane e inglesi.
+Un export di account personale (file `_Teams meeting.docx`, **non incluso nel repository**) contiene: titolo con data/ora UTC, data locale, marker `trascrizione avviata/arrestata` e righe `RELATORE   0:06` seguite dal testo. `transcript_formats.py` riconosce **la forma**, non il contenuto, e la converte in un formato canonicale fisso; gestisce date italiane e inglesi.
+
+Il formato canonicale e le istruzioni per l'AI sono definiti una sola volta in **`ai_prompts.py`** (`INPUT_CONTRACT`, `OUTPUT_CONTRACT`, `MOM_SYSTEM`). Sia Copilot sia il backend OpenAI-compatible ricevono sempre questo contratto statico: l'AI sa leggere l'input e cosa produrre indipendentemente dalla riunione. Nessun nome, testo o dato del tuo esempio è incluso nel codice: i docstring e i test usano solo segnaposto generici.
 
 ## Utilizzo
 

@@ -26,6 +26,8 @@ from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from ai_prompts import INPUT_CONTRACT, MOM_CORE, OUTPUT_CONTRACT
+
 FROZEN = getattr(sys, "frozen", False)
 BUNDLE_DIR = Path(getattr(sys, "_MEIPASS", "")) if FROZEN else Path(__file__).resolve().parent
 
@@ -35,11 +37,7 @@ END_MARK = "<<<MOM_END>>>"
 DEFAULT_COPILOT_URL = "https://m365.cloud.microsoft/chat"
 FALLBACK_COPILOT_URL = "https://copilot.cloud.microsoft"
 
-CORE_PROMPT = (
-    "Summarise this meeting transcript into structured minutes including decisions, "
-    "action items (with owner), risks, and open questions. Keep it professional and "
-    "email-ready."
-)
+CORE_PROMPT = MOM_CORE
 
 COMPOSER_SELECTORS = [
     'textarea[placeholder*="Ask" i]',
@@ -550,20 +548,14 @@ def build_prompt(data: TranscriptData, language: str) -> str:
             "You are an executive assistant drafting formal meeting minutes.",
             CORE_PROMPT,
             lang,
-            "Use only facts present in the transcript; if something is unknown, write 'Not stated in transcript'.",
+            OUTPUT_CONTRACT,
+            "",
+            INPUT_CONTRACT,
             "",
             "Output protocol (important):",
             f"1. Start your reply with the literal line {START_MARK}",
             f"2. End your reply with the literal line {END_MARK}",
-            "3. Between those markers output GitHub-flavoured Markdown only, with these sections:",
-            "   # <meeting title>",
-            "   **Date:** ... | **Participants:** ...",
-            "   ## Executive summary",
-            "   ## Decisions",
-            "   ## Action items  (table with Action | Owner | Due date)",
-            "   ## Risks and mitigations",
-            "   ## Open questions",
-            "   ## Key transcript references  (timestamp and speaker for each decision)",
+            "3. Between those markers output GitHub-flavoured Markdown only.",
             "4. Do not repeat the markers anywhere else and do not wrap the answer in a code fence.",
             "",
             "Metadata (verify against the transcript before using it):",
@@ -1042,6 +1034,7 @@ def cmd_self_test() -> int:
     check("offline segment parse", len(segments) == 3 and {s[1] for s in segments} == {"Jane", "John"})
     prompt = build_prompt(TranscriptData("[00:00:01] A: hi", "Demo", "2026-12-17", {}, "file"), "")
     check("prompt has core instruction", CORE_PROMPT in prompt and "[00:00:01] A: hi" in prompt)
+    check("prompt uses static contract", INPUT_CONTRACT in prompt and OUTPUT_CONTRACT in prompt)
     check("prompt has markers", START_MARK in prompt and END_MARK in prompt)
     check("clean strips fences", clean_answer("```markdown\n# Title\n\nBody here.\n```") == "# Title\n\nBody here.\n")
     check("watch row key uses recapUrl", row_key({"recapUrl": "https://x", "threadId": "t", "start": "s"}) == "https://x")
@@ -1055,11 +1048,11 @@ def cmd_self_test() -> int:
         from transcript_formats import normalise
 
         sample = normalise(
-            "Teams meeting-20261217_113830UTC-Meeting Recording\n17 dicembre 2026, 11:38AM\n"
-            "trascrizione avviata\nRICCIO, ANTONIO   0:06\nprova di trascrizione\n"
+            "Weekly sync-20260115_100300UTC-Meeting Recording\n15 gennaio 2026, 10:03AM\n"
+            "trascrizione avviata\nROSSI, MARIO   0:06\nTesto di esempio generico.\n"
         )
-        check("personal export date", sample.meeting_date == "2026-12-17")
-        check("personal export speaker", "[00:00:06] RICCIO, ANTONIO:" in sample.text)
+        check("personal export date", sample.meeting_date == "2026-01-15")
+        check("personal export speaker", "[00:00:06] ROSSI, MARIO:" in sample.text)
     except ImportError:
         check("personal format parser", False)
     failed = [name for name, passed in checks if not passed]

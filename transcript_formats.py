@@ -1,21 +1,21 @@
 """Normalise Teams transcript exports into the canonical .txt used by teams_mom.
 
-Reference format (from a real personal-account export, not stored in this repo):
+Generic shape of a personal-account export (no real meeting data is stored here):
 
-    Teams meeting-20261217_113830UTC-Meeting Recording
-    17 dicembre 2026, 11:38AM
+    <Recording title>-<YYYYMMDD>_<HHMMSS>UTC-Meeting Recording
+    <localised date and time>
     trascrizione avviata
-    RICCIO, ANTONIO   0:06
-    testo...
-    RICCIO, ANTONIO trascrizione arrestata
+    SPEAKER SURNAME, NAME   0:06
+    <utterance text>
+    SPEAKER SURNAME, NAME trascrizione arrestata
 
-The canonical format stays the one consumed by Copilot prompts:
+The canonical output follows the static contract in ``ai_prompts.INPUT_CONTRACT``:
 
     # Subject
-    # Date: YYYY-MM-DD HH:MM
+    # Date: YYYY-MM-DD
 
-    [00:00:06] RICCIO, ANTONIO:
-        testo...
+    [00:00:06] SPEAKER SURNAME, NAME:
+        <utterance text>
 """
 from __future__ import annotations
 
